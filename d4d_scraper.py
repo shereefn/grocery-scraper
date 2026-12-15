@@ -1,4 +1,5 @@
 import asyncio
+import base64
 import json
 import logging
 import re
@@ -621,8 +622,16 @@ async def scrape(target_list: List[str]) -> List[Dict]:
 # ---------------------------------------------------------------------------
 # HTML output
 # ---------------------------------------------------------------------------
+def _svg_data_uri(svg_path: Path, fallback_url: str) -> str:
+    if svg_path.exists():
+        encoded = base64.b64encode(svg_path.read_bytes()).decode("ascii")
+        return f"data:image/svg+xml;base64,{encoded}"
+    return fallback_url
+
+
 def save_html(data: List[Dict]) -> None:
     products_json = json.dumps(data, ensure_ascii=False)
+    d4d_badge_src = _svg_data_uri(Path("sources/d4d.svg"), "/sources/d4d.svg")
 
     html = f"""<!DOCTYPE html>
 <html lang="en">
@@ -631,9 +640,9 @@ def save_html(data: List[Dict]) -> None:
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>GoDeals | Grocery Offers</title>
 <!-- CLEANED: Linking to central stylesheet -->
-<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/style.css?v=3">
 <!-- CLEANED: Linking to central navbar injection script -->
-<script src="/nav.js" defer></script>
+<script src="/nav.js?v=2" defer></script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6223148495032323" crossorigin="anonymous"></script>
 </head>
 <body>
@@ -865,6 +874,8 @@ def save_html(data: List[Dict]) -> None:
   }};
 
   // --- 4. HTML GENERATOR ---
+  const d4dBadgeSrc = "{d4d_badge_src}";
+
   function loadMore() {{
     if (!dealGrid || !sentinel) return;
 
@@ -913,7 +924,7 @@ def save_html(data: List[Dict]) -> None:
           <div class="card-store">${{displayStore}}</div>
           <div class="card-footer-row">
               <span class="card-date">${{fetchDate}}</span>
-              <a href="https://d4donline.com/en/saudi-arabia/riyadh/offers" target="_blank" rel="noopener noreferrer nofollow" class="card-source-link">Via D4D Online ↗</a>
+              <a href="https://d4donline.com/en/saudi-arabia/riyadh/offers" target="_blank" rel="noopener noreferrer nofollow" class="card-source-link" title="View on D4D Online" aria-label="View on D4D Online"><img src="${{d4dBadgeSrc}}" alt="D4D Online" class="source-badge" width="64" height="22"></a>
           </div>
       `;
       fragment.appendChild(card);

@@ -1,3 +1,4 @@
+import base64
 import concurrent.futures
 import html as html_lib
 import json
@@ -415,9 +416,19 @@ def scrape_ootlah_riyadh(today_str: str) -> List[Dict]:
 # ---------------------------------------------------------------------------
 # HTML Generator (GoDeals /food/ page)
 # ---------------------------------------------------------------------------
+def _svg_data_uri(svg_path: Path, fallback_url: str) -> str:
+    if svg_path.exists():
+        encoded = base64.b64encode(svg_path.read_bytes()).decode("ascii")
+        return f"data:image/svg+xml;base64,{encoded}"
+    return fallback_url
+
+
 def save_html(data: List[Dict]) -> None:
     # Escape </script> defensively so embedded JSON can never break out of <script>
     products_json = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
+    ninja_badge_src = _svg_data_uri(Path("sources/ninja.svg"), "/sources/ninja.svg")
+    ootlah_badge_src = _svg_data_uri(Path("sources/ootlah.svg"), "/sources/ootlah.svg")
+    d4d_badge_src = _svg_data_uri(Path("sources/d4d.svg"), "/sources/d4d.svg")
 
     html = f"""<!DOCTYPE html>
 <html lang="en">
@@ -426,11 +437,11 @@ def save_html(data: List[Dict]) -> None:
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>GoDeals | Food Offers</title>
 <!-- CLEANED: Linking to central stylesheet -->
-<link rel="stylesheet" href="/style.css?v=2">
+<link rel="stylesheet" href="/style.css?v=3">
 <!-- GOOGLE ADSENSE SCRIPT -->
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6223148495032323" crossorigin="anonymous"></script>
 <!-- CLEANED: Linking to central navbar injection script -->
-<script src="/nav.js" defer></script>
+<script src="/nav.js?v=2" defer></script>
 </head>
 <body>
 
@@ -558,7 +569,7 @@ def save_html(data: List[Dict]) -> None:
     cb.type = 'checkbox';
     cb.value = s;
     cb.className = 'store-cb';
-    cb.onchange = applyFilters;
+    cb.addEventListener('change', () => window.applyFilters());
     lbl.appendChild(cb);
     lbl.appendChild(document.createTextNode(' ' + s));
     cbContainer.appendChild(lbl);
@@ -585,7 +596,7 @@ def save_html(data: List[Dict]) -> None:
       return match ? parseFloat(match[0]) : 0;
   }}
 
-  window.applyFilters = function() {{
+  function applyFilters() {{
     const searchInput = document.getElementById('filter-product');
     const searchQuery = searchInput ? searchInput.value.toLowerCase().trim() : "";
     const searchTokens = searchQuery.split(/\\s+/).filter(token => token.length > 0);
@@ -609,7 +620,7 @@ def save_html(data: List[Dict]) -> None:
       }}
 
       const matchStore  = selectedStores.length === 0 || selectedStores.includes(sName.trim());
-      const matchPrice  = (item.Price === null) || (item.Price <= max);
+      const matchPrice  = (item.Price == null) || (item.Price <= max);
       
       return matchSearch && matchStore && matchPrice;
     }});
@@ -655,6 +666,13 @@ def save_html(data: List[Dict]) -> None:
     }}
     
     loadMore();
+  }}
+  window.applyFilters = applyFilters;
+
+  const sourceBadgeMap = {{
+      "ninja": {{ src: "{ninja_badge_src}", alt: "Ninja KSA", width: 72, height: 22 }},
+      "ootlah": {{ src: "{ootlah_badge_src}", alt: "Ootlah", width: 78, height: 22 }},
+      "d4d": {{ src: "{d4d_badge_src}", alt: "D4D Online", width: 64, height: 22 }}
   }};
 
   function loadMore() {{
@@ -711,6 +729,10 @@ def save_html(data: List[Dict]) -> None:
       const fetchDate = item.Fetched_Date ? `Updated: ${{displayDate}}` : "";
       const sourceName = item.Source || (dealUrl.includes("ootlah.com") ? "Ootlah" : (dealUrl.includes("ananinja.com") ? "Ninja" : "Source"));
       const safeSource = escapeHtml(sourceName);
+      const badgeInfo = sourceBadgeMap[sourceName.toLowerCase()];
+      const sourceLinkHtml = badgeInfo
+          ? `<img src="${{badgeInfo.src}}" alt="${{badgeInfo.alt}}" class="source-badge" width="${{badgeInfo.width}}" height="${{badgeInfo.height}}">`
+          : `${{safeSource}} ↗`;
 
       card.appendChild(imgWrapper);
       card.insertAdjacentHTML('beforeend', `
@@ -725,7 +747,7 @@ def save_html(data: List[Dict]) -> None:
           <div class="card-store">${{safeStore}}</div>
           <div class="card-footer-row">
               <span class="card-date">${{fetchDate}}</span>
-              <a href="${{safeUrl}}" target="_blank" rel="noopener noreferrer nofollow" class="card-source-link">Via ${{safeSource}} ↗</a>
+              <a href="${{safeUrl}}" target="_blank" rel="noopener noreferrer nofollow" class="card-source-link" title="View on ${{safeSource}}" aria-label="View on ${{safeSource}}">${{sourceLinkHtml}}</a>
           </div>
       `);
       fragment.appendChild(card);
@@ -744,8 +766,8 @@ def save_html(data: List[Dict]) -> None:
         }}
       }}, {{ rootMargin: "200px" }}); 
       
-      if (sentinel) observer.observe(sentinel);
       applyFilters();
+      if (sentinel) observer.observe(sentinel);
   }}, 100);
 
   window.resetFilters = function() {{
