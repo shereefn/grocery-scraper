@@ -7,10 +7,12 @@ document.addEventListener("DOMContentLoaded", () => {
           <button class="hamburger" onclick="toggleSidebar()">&#9776;</button>
           
           <div class="brand-group">
+            <a href="https://godeals.me" class="brand-logo-link" aria-label="GoDeals Home" title="GoDeals Home">
+              <img src="/logo.svg" alt="GoDeals" class="brand-logo" width="146" height="34">
+            </a>
             <select id="nav-city-select" class="nav-city-dropdown" aria-label="Select City">
               <option value="riyadh">Riyadh</option>
             </select>
-            <h1>Go Deals</h1>
           </div>
         </div>
         

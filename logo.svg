@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 164 38" width="164" height="38" role="img" aria-label="GoDeals">
+  <defs>
+    <linearGradient id="godeals-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#34d35c"/>
+      <stop offset="55%" stop-color="#00a859"/>
+      <stop offset="100%" stop-color="#15803d"/>
+    </linearGradient>
+    <linearGradient id="godeals-shine" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Rounded emerald deal-badge icon -->
+  <rect x="2" y="2" width="34" height="34" rx="9" fill="url(#godeals-bg)"/>
+  <rect x="2" y="2" width="34" height="17" rx="9" fill="url(#godeals-shine)"/>
+
+  <!-- Crisp price tag with % mark -->
+  <path d="M10.8 10.5h7.6c.75 0 1.47.3 2 .83l8.1 8.1a2.1 2.1 0 0 1 0 2.97l-6.1 6.1a2.1 2.1 0 0 1-2.97 0l-8.1-8.1a2.83 2.83 0 0 1-.83-2v-7.6c0-.17.13-.3.3-.3Z" fill="#ffffff"/>
+  <circle cx="14.9" cy="14.9" r="1.75" fill="#00a859"/>
+  <!-- Minimal % discount symbol on tag body -->
+  <circle cx="19.1" cy="19.4" r="1.15" fill="#00a859"/>
+  <circle cx="22.8" cy="23.1" r="1.15" fill="#00a859"/>
+  <path d="M22.7 18.8l-3.6 4.9" stroke="#00a859" stroke-width="1.65" stroke-linecap="round"/>
+
+  <!-- Wordmark: GoDeals -->
+  <text x="44" y="26.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="23" font-weight="800" letter-spacing="-0.6">
+    <tspan fill="#00a859">Go</tspan><tspan fill="#1e293b">Deals</tspan>
+  </text>
+</svg>
