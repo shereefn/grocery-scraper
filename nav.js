@@ -31,6 +31,25 @@ document.addEventListener("DOMContentLoaded", () => {
 
     document.body.insertAdjacentHTML("afterbegin", headerHTML);
 
+    const footerHTML = `
+      <footer class="site-footer" aria-label="Source Attribution and Legal">
+        <div>
+          Deals are aggregated from public listings on
+          <a href="https://d4donline.com/en/saudi-arabia/riyadh/offers" target="_blank" rel="noopener noreferrer nofollow">D4D Online</a>,
+          <a href="https://ananinja.com/sa/en/restaurants" target="_blank" rel="noopener noreferrer nofollow">Ninja KSA</a>, and
+          <a href="https://www.ootlah.com/en/sa-restaurants-offers-riyadh-province-riyadh.html" target="_blank" rel="noopener noreferrer nofollow">Ootlah</a>.
+          All brand names, logos, and product images belong to their respective owners.
+        </div>
+        <div class="site-footer-links">
+          <a href="https://godeals.me">GoDeals Home</a>
+          <a href="https://godeals.me/about.html">About</a>
+          <a href="https://godeals.me/privacy.html">Privacy</a>
+          <a href="https://godeals.me/terms.html">Terms &amp; Removal Requests</a>
+        </div>
+      </footer>
+    `;
+    document.body.insertAdjacentHTML("beforeend", footerHTML);
+
     const cityDropdown = document.getElementById('nav-city-select');
     if(cityDropdown) {
         // Read current subdomain (e.g. "riyadh")[cite: 2]

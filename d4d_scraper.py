@@ -911,7 +911,10 @@ def save_html(data: List[Dict]) -> None:
               ${{offerStr}}
           </div>
           <div class="card-store">${{displayStore}}</div>
-          <div class="card-date">${{fetchDate}}</div>
+          <div class="card-footer-row">
+              <span class="card-date">${{fetchDate}}</span>
+              <a href="https://d4donline.com/en/saudi-arabia/riyadh/offers" target="_blank" rel="noopener noreferrer nofollow" class="card-source-link">Via D4D Online ↗</a>
+          </div>
       `;
       fragment.appendChild(card);
     }});
