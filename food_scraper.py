@@ -709,10 +709,12 @@ def save_html(data: List[Dict]) -> None:
 
       const displayDate = formatDisplayDate(item.Fetched_Date);
       const fetchDate = item.Fetched_Date ? `Updated: ${{displayDate}}` : "";
+      const sourceName = item.Source || (dealUrl.includes("ootlah.com") ? "Ootlah" : (dealUrl.includes("ananinja.com") ? "Ninja" : "Source"));
+      const safeSource = escapeHtml(sourceName);
 
       card.appendChild(imgWrapper);
       card.insertAdjacentHTML('beforeend', `
-          <a href="${{safeUrl}}" target="_blank" rel="noopener noreferrer" class="title-link" title="Go to Deal">
+          <a href="${{safeUrl}}" target="_blank" rel="noopener noreferrer nofollow" class="title-link" title="View Deal on ${{safeSource}}">
               <div class="card-title">${{safeName}}</div>
           </a>
           <div class="card-price-row">
@@ -721,7 +723,10 @@ def save_html(data: List[Dict]) -> None:
               ${{offerStr}}
           </div>
           <div class="card-store">${{safeStore}}</div>
-          <div class="card-date">${{fetchDate}}</div>
+          <div class="card-footer-row">
+              <span class="card-date">${{fetchDate}}</span>
+              <a href="${{safeUrl}}" target="_blank" rel="noopener noreferrer nofollow" class="card-source-link">Via ${{safeSource}} ↗</a>
+          </div>
       `);
       fragment.appendChild(card);
     }});
