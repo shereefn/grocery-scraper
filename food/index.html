@@ -195,6 +195,26 @@
 
     currentIndex = 0;
     if (dealGrid) dealGrid.innerHTML = ''; 
+
+    if (filteredData.length === 0) {
+        if (sentinel) sentinel.style.display = 'none';
+        if (countLabel) countLabel.innerHTML = `Showing <strong>0</strong> of <strong>0</strong> deals`;
+        if (dealGrid) {
+            const hasAnyDeals = uniqueDeals.length > 0;
+            dealGrid.innerHTML = hasAnyDeals
+                ? `<div class="empty-state">
+                     <h3>No matching food deals found</h3>
+                     <p>Try adjusting your search or clearing your active filters.</p>
+                     <button class="empty-state-btn" onclick="resetFilters()">Clear All Filters</button>
+                   </div>`
+                : `<div class="empty-state">
+                     <h3>No food deals available right now</h3>
+                     <p>Food offers are currently unavailable. Check back later or browse grocery deals in the meantime.</p>
+                     <a href="/" class="empty-state-btn">Browse Grocery Deals</a>
+                   </div>`;
+        }
+        return;
+    }
     
     loadMore();
   };
@@ -204,6 +224,9 @@
     
     if (currentIndex >= filteredData.length) {
         sentinel.style.display = 'none';
+        if (filteredData.length === 0 && countLabel) {
+            countLabel.innerHTML = `Showing <strong>0</strong> of <strong>0</strong> deals`;
+        }
         return;
     }
     sentinel.style.display = 'block';

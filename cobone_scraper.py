@@ -347,6 +347,26 @@ def save_html(data: List[Dict]) -> None:
 
     currentIndex = 0;
     if (dealGrid) dealGrid.innerHTML = ''; 
+
+    if (filteredData.length === 0) {{
+        if (sentinel) sentinel.style.display = 'none';
+        if (countLabel) countLabel.innerHTML = `Showing <strong>0</strong> of <strong>0</strong> deals`;
+        if (dealGrid) {{
+            const hasAnyDeals = uniqueDeals.length > 0;
+            dealGrid.innerHTML = hasAnyDeals
+                ? `<div class="empty-state">
+                     <h3>No matching food deals found</h3>
+                     <p>Try adjusting your search or clearing your active filters.</p>
+                     <button class="empty-state-btn" onclick="resetFilters()">Clear All Filters</button>
+                   </div>`
+                : `<div class="empty-state">
+                     <h3>No food deals available right now</h3>
+                     <p>Food offers are currently unavailable. Check back later or browse grocery deals in the meantime.</p>
+                     <a href="/" class="empty-state-btn">Browse Grocery Deals</a>
+                   </div>`;
+        }}
+        return;
+    }}
     
     loadMore();
   }};
@@ -356,6 +376,9 @@ def save_html(data: List[Dict]) -> None:
     
     if (currentIndex >= filteredData.length) {{
         sentinel.style.display = 'none';
+        if (filteredData.length === 0 && countLabel) {{
+            countLabel.innerHTML = `Showing <strong>0</strong> of <strong>0</strong> deals`;
+        }}
         return;
     }}
     sentinel.style.display = 'block';
@@ -489,11 +512,13 @@ async def main() -> None:
     new_results = await scrape_cobone(TARGET_URL)
     log.info(f"🏁 Total valid Cobone deals extracted: {len(new_results)}")
     
+    raw_history = []
     historical_data = []
     if OUTPUT_JSON.exists():
         try:
-            raw_history = json.loads(OUTPUT_JSON.read_text(encoding="utf-8"))
-            if isinstance(raw_history, list):
+            loaded_history = json.loads(OUTPUT_JSON.read_text(encoding="utf-8"))
+            if isinstance(loaded_history, list):
+                raw_history = loaded_history
                 today_date = datetime.now()
                 for item in raw_history:
                     date_str = item.get("Fetched_Date", "2000-01-01")
@@ -505,6 +530,15 @@ async def main() -> None:
                         pass
         except Exception:
             pass
+
+    if not new_results and raw_history:
+        log.warning(
+            "⚠️ Scrape returned 0 deals — preserving %d existing deals instead of overwriting.",
+            len(raw_history),
+        )
+        if not OUTPUT_HTML.exists():
+            save_html(raw_history)
+        return
 
     merged_dict = {}
     

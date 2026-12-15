@@ -88,6 +88,12 @@ input[type=range] { flex: 1; accent-color: #1a73e8; cursor: pointer; }
  
 .loading-indicator { text-align: center; padding: 20px; color: #5f6368; font-size: 14px; font-weight: 500; grid-column: 1 / -1; }
 
+.empty-state { grid-column: 1 / -1; background: #ffffff; border: 1px solid #dadce0; border-radius: 12px; padding: 48px 24px; text-align: center; max-width: 520px; width: 100%; margin: 24px auto; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+.empty-state h3 { font-size: 18px; font-weight: 600; color: #202124; margin-bottom: 8px; }
+.empty-state p { font-size: 14px; color: #5f6368; line-height: 1.5; margin-bottom: 20px; }
+.empty-state-btn { display: inline-block; text-decoration: none; padding: 10px 20px; background: #1a73e8; color: #ffffff; border: none; border-radius: 20px; font-size: 14px; font-weight: 600; cursor: pointer; transition: background 0.2s; }
+.empty-state-btn:hover { background: #1557b0; }
+
 /* THEATER MODE POPUP */
 #popup-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.92); z-index: 2000; align-items: center; justify-content: center; padding: 20px; backdrop-filter: blur(5px); flex-direction: column; }
 #popup-overlay.active { display: flex; }
