@@ -34,10 +34,8 @@ jobs:
         run: playwright install chromium --with-deps
 
       # ---> Food scraper runs FIRST! <---
-      - name: Run Cobone Food Scraper
-        env:
-          PROXY_URL: ${{ secrets.PROXY_URL }}
-        run: python cobone_scraper.py
+      - name: Run Riyadh Food Deals Scraper (Ninja + Ootlah)
+        run: python food_scraper.py
 
       # ---> Grocery scraper runs SECOND! <---
       - name: Run D4D Grocery Scraper
