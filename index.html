@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>GoDeals | Grocery Offers</title>
 <!-- CLEANED: Linking to central stylesheet -->
-<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/style.css?v=3">
 <!-- CLEANED: Linking to central navbar injection script -->
-<script src="/nav.js" defer></script>
+<script src="/nav.js?v=2" defer></script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6223148495032323" crossorigin="anonymous"></script>
 </head>
 <body>
@@ -239,6 +239,8 @@
   };
 
   // --- 4. HTML GENERATOR ---
+  const d4dBadgeSrc = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCAyMiIgd2lkdGg9IjY0IiBoZWlnaHQ9IjIyIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IkQ0RCBPbmxpbmUiPgogIDxkZWZzPgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJkNGQtZ3JhZCIgeDE9IjAlIiB5MT0iMCUiIHgyPSIxMDAlIiB5Mj0iMTAwJSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiM3RjAwRkYiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjQTg1NUY3Ii8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogIDwvZGVmcz4KICA8cmVjdCB4PSIwLjUiIHk9IjAuNSIgd2lkdGg9IjYzIiBoZWlnaHQ9IjIxIiByeD0iMTAuNSIgZmlsbD0idXJsKCNkNGQtZ3JhZCkiLz4KICA8Y2lyY2xlIGN4PSIxMCIgY3k9IjExIiByPSIzLjQiIGZpbGw9IiNmZmZmZmYiIGZpbGwtb3BhY2l0eT0iMC4yOCIvPgogIDxjaXJjbGUgY3g9IjEwIiBjeT0iMTEiIHI9IjEuNiIgZmlsbD0iI2ZmZmZmZiIvPgogIDx0ZXh0IHg9IjE3LjUiIHk9IjE0LjgiIGZvbnQtZmFtaWx5PSItYXBwbGUtc3lzdGVtLCBCbGlua01hY1N5c3RlbUZvbnQsICdTZWdvZSBVSScsIFJvYm90bywgQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTAuNSIgZm9udC13ZWlnaHQ9IjgwMCIgbGV0dGVyLXNwYWNpbmc9IjAuMiIgZmlsbD0iI2ZmZmZmZiI+RDREPC90ZXh0PgogIDxwYXRoIGQ9Ik00OS41IDE0bDQuNS00LjVtMCAwaC0zLjJtMy4yIDB2My4yIiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS13aWR0aD0iMS40IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIG9wYWNpdHk9IjAuOTIiLz4KPC9zdmc+Cg==";
+
   function loadMore() {
     if (!dealGrid || !sentinel) return;
 
@@ -287,7 +289,7 @@
           <div class="card-store">${displayStore}</div>
           <div class="card-footer-row">
               <span class="card-date">${fetchDate}</span>
-              <a href="https://d4donline.com/en/saudi-arabia/riyadh/offers" target="_blank" rel="noopener noreferrer nofollow" class="card-source-link">Via D4D Online ↗</a>
+              <a href="https://d4donline.com/en/saudi-arabia/riyadh/offers" target="_blank" rel="noopener noreferrer nofollow" class="card-source-link" title="View on D4D Online" aria-label="View on D4D Online"><img src="${d4dBadgeSrc}" alt="D4D Online" class="source-badge" width="64" height="22"></a>
           </div>
       `;
       fragment.appendChild(card);

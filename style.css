@@ -89,11 +89,14 @@ input[type=range] { flex: 1; accent-color: #1a73e8; cursor: pointer; }
 
 .card-store { font-size: 11px; color: #1a73e8; background: #e8f0fe; padding: 4px 8px; border-radius: 20px; font-weight: 700; display: inline-block; width: fit-content; max-width: 100%; box-sizing: border-box; white-space: normal; word-wrap: break-word; line-height: 1.4; letter-spacing: 0.3px; border: 1px solid #d2e3fc; }
 @media (min-width: 768px) { .card-store { font-size: 12px; padding: 4px 12px; } }
-.card-footer-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; margin-top: 6px; padding-top: 6px; border-top: 1px solid #f1f3f4; }
-.card-date { font-size: 11px; color: #80868b; font-weight: 400; margin-top: 0; }
-@media (min-width: 768px) { .card-date { font-size: 11.5px; } }
-.card-source-link { font-size: 11px; font-weight: 600; color: #00a859; text-decoration: none; white-space: nowrap; }
-.card-source-link:hover { text-decoration: underline; color: #15803d; }
+.card-footer-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; margin-top: 8px; padding-top: 8px; border-top: 1px solid #f1f3f4; }
+@media (min-width: 768px) { .card-footer-row { flex-wrap: nowrap; } }
+.card-date { font-size: 10.5px; color: #80868b; font-weight: 400; margin-top: 0; white-space: nowrap; }
+@media (min-width: 768px) { .card-date { font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; } }
+.card-source-link { display: inline-flex; align-items: center; flex-shrink: 0; text-decoration: none; border-radius: 999px; line-height: 1; font-size: 11px; font-weight: 600; color: #00a859; transition: transform 0.15s ease, opacity 0.15s ease, filter 0.15s ease; }
+.card-source-link:hover { opacity: 0.92; transform: translateY(-1px); filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.14)); }
+.source-badge { height: 18px; width: auto; display: block; }
+@media (min-width: 768px) { .source-badge { height: 20px; } }
 
 .loading-indicator { text-align: center; padding: 20px; color: #5f6368; font-size: 14px; font-weight: 500; grid-column: 1 / -1; }
 
