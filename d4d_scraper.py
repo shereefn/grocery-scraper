@@ -23,6 +23,8 @@ from bs4 import BeautifulSoup
 from playwright.async_api import async_playwright, TimeoutError as PwTimeout
 from supabase import create_client, Client
 
+from dedupe import deduplicate_products, format_stores, is_similar_product, split_stores
+
 # ---------------------------------------------------------------------------
 # Configuration
 # ---------------------------------------------------------------------------
@@ -72,30 +74,10 @@ logging.basicConfig(
 )
 log = logging.getLogger(__name__)
 
-client = genai.Client(api_key=GEMINI_API_KEY)
-supabase: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
-
-
-# ---------------------------------------------------------------------------
-# Global Fuzzy Matcher
-# ---------------------------------------------------------------------------
-def is_similar_product(name1: str, name2: str) -> bool:
-    if not name1 or not name2: return False
-    n1, n2 = str(name1).lower(), str(name2).lower()
-    
-    if difflib.SequenceMatcher(None, n1, n2).ratio() > 0.85:
-        return True
-        
-    words1 = set(re.findall(r'\w+', n1))
-    words2 = set(re.findall(r'\w+', n2))
-    if not words1 or not words2: return False
-    
-    overlap = len(words1.intersection(words2))
-    shortest = min(len(words1), len(words2))
-    if shortest > 0 and (overlap / shortest) >= 0.80:
-        return True
-        
-    return False
+client = genai.Client(api_key=GEMINI_API_KEY) if GEMINI_API_KEY else None
+supabase: Optional[Client] = (
+    create_client(SUPABASE_URL, SUPABASE_KEY) if (SUPABASE_URL and SUPABASE_KEY) else None
+)
 
 # ---------------------------------------------------------------------------
 # Google Sheets Engine 
@@ -241,6 +223,9 @@ def check_alerts_and_send_email(products: List[Dict]):
 # ---------------------------------------------------------------------------
 
 def load_cache() -> Dict[str, str]:
+    if not supabase:
+        log.warning("Missing Supabase credentials; skipping cloud cache load.")
+        return {}
     log.info("☁️  Connecting to Supabase to load memory...")
     try:
         healthy_cache = {}
@@ -282,6 +267,8 @@ def load_cache() -> Dict[str, str]:
         return {}
 
 def save_to_cloud(image_url: str, product_name: str) -> None:
+    if not supabase:
+        return
     try:
         supabase.table("ai_cache").upsert({
             "image_url": image_url, 
@@ -352,7 +339,7 @@ def parse_ai_result(raw_val: str) -> Tuple[str, Optional[float], Optional[float]
     return raw_val.strip(), None, None
 
 async def read_product_name_from_image(image_url: str, http_client: httpx.AsyncClient) -> str:
-    if not image_url:
+    if not image_url or not client:
         return '{"name": "Unknown item", "price": null, "old_price": null}'
         
     max_retries = 6 
@@ -365,6 +352,7 @@ async def read_product_name_from_image(image_url: str, http_client: httpx.AsyncC
             prompt = (
                 "You are a data extractor. Look at this grocery product image. "
                 "1. Extract the Brand Name, Product Name, and Weight/Volume in English. "
+                "If the flyer shows multiple flavors/variants with a combined title (e.g. 'Assorted'), use that combined English title rather than a single flavor. "
                 "2. Look for a highly visible promotional price painted on the image (e.g. 1.95 or 10.00). "
                 "3. Look for an original, crossed-out, or 'was' price usually written near the promo price. "
                 "Output ONLY a raw, valid JSON object in this exact format: {\"name\": \"Extracted Name\", \"price\": 1.95, \"old_price\": 2.50} "
@@ -593,28 +581,20 @@ async def scrape(target_list: List[str]) -> List[Dict]:
             
     all_results = await enrich_product_names(unique_results)
 
-    log.info("Stage 2 Deduplication (Fuzzy Name + Store based)...")
-    final_products = []
-    
-    for p in all_results:
-        if "unknownitem" in p.get("Product", "").lower():
-            final_products.append(p)
-            continue
-            
-        is_duplicate = False
-        for existing in final_products:
-            if p.get("Price") == existing.get("Price") and is_similar_product(p.get("Product"), existing.get("Product")):
-                is_duplicate = True
-                new_store = p.get("Store", "")
-                existing_stores = existing.get("Store", "")
-                if new_store and new_store not in existing_stores:
-                    existing["Store"] = existing_stores + " & " + new_store
-                if len(p.get("Product", "")) > len(existing.get("Product", "")):
-                    existing["Product"] = p.get("Product")
-                break
-                
-        if not is_duplicate:
-            final_products.append(p)
+    log.info("Stage 2 Deduplication (Normalized Name + Store + Variant)...")
+    known = [
+        p
+        for p in all_results
+        if "unknownitem" not in p.get("Product", "").lower()
+        and "unknown item" not in p.get("Product", "").lower()
+    ]
+    unknown = [
+        p
+        for p in all_results
+        if "unknownitem" in p.get("Product", "").lower()
+        or "unknown item" in p.get("Product", "").lower()
+    ]
+    final_products = deduplicate_products(known, enable_visual_check=False) + unknown
 
     return final_products
 
@@ -731,10 +711,11 @@ def save_html(data: List[Dict]) -> None:
           if (hasMarkSave) cleanParts.push("MARK & SAVE");
           item.Store = cleanParts.join(" & ");
       }}
-      // Only keep the first instance of each product name
-      const title = item.Product || "Unknown item";
-      if (!uniqueDealsMap.has(title)) {{
-          uniqueDealsMap.set(title, item);
+      // Only keep the first instance of each store + product + price tuple
+      const title = (item.Product || "Unknown item").trim();
+      const dedupeKey = `${{(item.Store || "").toLowerCase()}}|${{title.toLowerCase()}}|${{item.Price ?? ""}}`;
+      if (!uniqueDealsMap.has(dedupeKey)) {{
+          uniqueDealsMap.set(dedupeKey, item);
       }}
   }});
   
@@ -1058,41 +1039,8 @@ async def main() -> None:
     # Put today's fresh results FIRST so they take priority, then attach history
     combined_data = new_results + historical_data
 
-    log.info("Stage 3 Deduplication (Cleaning historical ghosts)...")
-    merged_results = []
-    
-    for item in combined_data:
-        is_duplicate = False
-        for existing in merged_results:
-            # Rule 1: Same Store & Similar Name = Historical Duplicate (Keep the newest one)
-            if item.get("Store") == existing.get("Store") and is_similar_product(item.get("Product"), existing.get("Product")):
-                is_duplicate = True
-                break
-                
-            # Rule 2: Different Store, Same Price & Similar Name = Cross-store Magic Merge
-            elif item.get("Price") == existing.get("Price") and is_similar_product(item.get("Product"), existing.get("Product")):
-                is_duplicate = True
-                
-                # ---> THE FIX IS HERE <---
-                # Split strings by '&' and put them into a Set (which destroys duplicates instantly)
-                new_stores = set(s.strip() for s in item.get("Store", "").split("&") if s.strip())
-                existing_stores = set(s.strip() for s in existing.get("Store", "").split("&") if s.strip())
-                
-                # Combine both sets to get only unique store names
-                combined_stores = existing_stores.union(new_stores)
-                
-                # Join them back together, SORTED alphabetically. 
-                # This guarantees "LULU & Panda" will never be written as "Panda & LULU".
-                existing["Store"] = " & ".join(sorted(list(combined_stores)))
-                
-                # Grab the better spelling if available
-                if len(item.get("Product", "")) > len(existing.get("Product", "")):
-                    existing["Product"] = item.get("Product")
-                break
-                
-        if not is_duplicate:
-            merged_results.append(item)            
-    results = merged_results
+    log.info("Stage 3 Deduplication (Normalized Text + Visual Flyer Check)...")
+    results = deduplicate_products(combined_data, enable_visual_check=True)
         
     if results:
         OUTPUT_JSON.write_text(
