@@ -28,7 +28,7 @@ jobs:
           cache: 'pip'
 
       - name: Install Python Libraries
-        run: pip install httpx google-genai beautifulsoup4 playwright supabase
+        run: pip install httpx google-genai beautifulsoup4 playwright supabase pillow
 
       - name: Install Playwright Web Browser
         run: playwright install chromium --with-deps
